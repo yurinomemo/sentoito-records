@@ -1,0 +1,28 @@
+{
+ "2026-12-09": {
+  "tmax": 3,
+  "tmin": -3,
+  "code": "cloudy",
+  "wind": 3,
+  "kind": "normal",
+  "source": "平年値（取得できなかった日）",
+  "place": "札幌",
+  "normals": "気象庁 札幌の平年値（1991〜2020年）",
+  "fetchedAt": "2026-12-08T16:02:23.346Z",
+  "fetchedAtJST": "2026-12-09 01:02 JST"
+ },
+ "2026-12-10": {
+  "tmax": -4,
+  "tmin": -12,
+  "code": "snow",
+  "wmo": 85,
+  "wind": 3,
+  "kind": "forecast",
+  "source": "前日夜の予報（Open-Meteo forecast API）",
+  "place": "札幌",
+  "lat": 43.06,
+  "lon": 141.35,
+  "fetchedAt": "2026-12-09T10:48:35.157Z",
+  "fetchedAtJST": "2026-12-09 19:48 JST"
+ }
+}
