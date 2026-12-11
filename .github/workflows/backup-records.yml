@@ -1,0 +1,25 @@
+# sentoito の天気の記録の控え：毎月1日（日本時間 12:20ごろ）に、その時点の weather.json を
+# GitHub の「リリース」に月ごとの控えとして残す。記録そのもの（毎日書き足すほう）とは別に、月ごとの写しが積み重なる。
+name: backup-records
+on:
+  schedule:
+    - cron: '20 3 1 * *'    # 毎月1日 12:20（日本時間）＝ 3:20（UTC）
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: 月ごとの控えを残す
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="records-$(TZ=Asia/Tokyo date +%Y-%m)"
+          cp weather.json "weather-$(TZ=Asia/Tokyo date +%Y-%m-%d).json"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "天気の記録の控え $(TZ=Asia/Tokyo date +%Y年%-m月)" --notes "weather.json の写し。記録そのものは書き換えない。"
+          fi
+          gh release upload "$TAG" weather-*.json --clobber
