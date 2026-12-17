@@ -122,5 +122,19 @@
   "lon": 141.35,
   "fetchedAt": "2026-12-16T09:54:51.213Z",
   "fetchedAtJST": "2026-12-16 18:54 JST"
+ },
+ "2026-12-18": {
+  "tmax": 3,
+  "tmin": -4,
+  "code": "snow",
+  "wmo": 85,
+  "wind": 6,
+  "kind": "forecast",
+  "source": "前日夜の予報（Open-Meteo forecast API）",
+  "place": "札幌",
+  "lat": 43.06,
+  "lon": 141.35,
+  "fetchedAt": "2026-12-17T09:50:30.586Z",
+  "fetchedAtJST": "2026-12-17 18:50 JST"
  }
 }
