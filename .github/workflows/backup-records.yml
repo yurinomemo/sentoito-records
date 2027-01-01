@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 jobs:
   backup:
     runs-on: ubuntu-latest
@@ -23,3 +24,13 @@ jobs:
             gh release create "$TAG" --title "天気の記録の控え $(TZ=Asia/Tokyo date +%Y年%-m月)" --notes "weather.json の写し。記録そのものは書き換えない。"
           fi
           gh release upload "$TAG" weather-*.json --clobber
+      - name: 失敗したらお知らせを立てる
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh issue create --title "月ごとの控えがうまく残せませんでした（$(TZ=Asia/Tokyo date +%Y年%-m月)）" --body "毎日の記録そのものには影響ありません。 $RUN_URL
+          Actions の backup-records を開いて「Run workflow」を押すと、もう一度試せます。試してうまくいったら、このお知らせは閉じてください。 @$OWNER"

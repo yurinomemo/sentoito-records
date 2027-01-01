@@ -1,7 +1,9 @@
 # sentoito の天気の記録（本部の決定 2026-12-09）
 # 前の日の 18:05・20:05・22:05（日本時間）に、翌日の札幌の予報を取って weather.json に書き足す。
 # 最初に取れた値だけを記録し、あとからは変えない。0:05 にも動き、まだ記録のない日は平年値を書く。
-# 動かなかった日があったときは「失敗」として終わる（GitHub から、この決まりを最後に変えた人にメールが届く）。
+# 動かなかった日があったときは「失敗」として終わる。失敗したときは、この保管場所に「お知らせ」（Issue）を一つ立て、
+# 持ち主に GitHub からメールが届くようにする（失敗のメールは、この決まりを最後に書き換えた人にしか届かないため）。
+# そのあと記録がちゃんと書けた回に、お知らせは自動で閉じる。
 name: record-weather
 on:
   schedule:
@@ -17,6 +19,7 @@ on:
         required: true
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: record-weather
   cancel-in-progress: false
@@ -43,3 +46,26 @@ jobs:
             git commit -m "天気の記録 $(TZ=Asia/Tokyo date '+%F %H:%M')"
             git push
           fi
+      - name: 失敗したらお知らせを立てる
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          TITLE="天気の記録がうまく書けませんでした"
+          N=$(gh issue list --state open --search "in:title $TITLE" --json number --jq '.[0].number')
+          BODY="$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') の回がうまくいきませんでした。 $RUN_URL
+          作品は平年値で動き続けています。次の回（18:05・20:05・22:05・0:05）で直れば、このお知らせは自動で閉じます。
+          何日も閉じないときは、手順メモの「記録が止まったとき」を見てください。 @$OWNER"
+          if [ -n "$N" ]; then gh issue comment "$N" --body "$BODY"; else gh issue create --title "$TITLE" --body "$BODY"; fi
+      - name: うまくいったらお知らせを閉じる
+        if: success() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for N in $(gh issue list --state open --search "in:title 天気の記録がうまく書けませんでした" --json number --jq '.[].number'); do
+            gh issue close "$N" --comment "$(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M') の回で、記録がまた書けるようになりました。"
+          done
